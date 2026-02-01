@@ -1,0 +1,18 @@
+[project]
+name = "moss"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.28.1",
+    "markdown>=3.10.1",
+    "matplotlib>=3.10.8",
+    "mcp>=1.26.0",
+    "mistune>=3.2.0",
+    "pydantic>=2.12.5",
+    "pygments>=2.19.2",
+    "pygobject>=3.54.5",
+    "pygobject-stubs>=2.16.0",
+    "pymdown-extensions>=10.20.1",
+]

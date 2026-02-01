@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.kraii.moss</id>
+  <name>Moss</name>
+  <summary>A local AI Chat Client</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>
+      Moss is a GTK4-based AI chat client designed for local usage.
+    </p>
+  </description>
+  <launchable type="desktop-id">com.kraii.moss.desktop</launchable>
+</component>

@@ -1,0 +1,7 @@
+PyGObject
+mcp
+httpx
+pydantic
+pygments
+matplotlib
+mistune>=3.0

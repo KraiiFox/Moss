@@ -1,0 +1,491 @@
+/* Main Window & View Backgrounds */
+.navigation-sidebar {
+    background-color: @sidebar_bg_color;
+    border-right: 1px solid alpha(@window_fg_color, 0.08);
+}
+
+/* Chat Area */
+list {
+    background: transparent;
+}
+
+/* Message Bubbles */
+.message-bubble {
+    border-radius: 18px;
+    padding: 12px 16px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    transition: background-color 200ms, box-shadow 200ms, color 200ms;
+    box-shadow: 0 1px 2px alpha(black, 0.05);
+}
+
+/* User Message */
+.user-message {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    margin-left: 20px;
+    border-bottom-right-radius: 4px;
+}
+
+/* AI Message */
+.ai-message {
+    background-color: alpha(@window_fg_color, 0.06);
+    color: @window_fg_color;
+    margin-right: 20px;
+    border-bottom-left-radius: 4px;
+    border: 1px solid alpha(@window_fg_color, 0.05);
+    max-width: 80%;
+}
+
+/* Typography in Bubbles */
+.message-content {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.message-header {
+    margin-bottom: 4px;
+}
+
+.sender-name {
+    font-weight: 800;
+    font-size: 0.85em;
+    opacity: 0.7;
+    margin-bottom: 2px;
+}
+
+/* Collapsible Sections - Modern Libadwaita Style */
+/* Collapsible Sections - Pill & Tree Style */
+.collapsible-section {
+    background-color: transparent;
+    border: none;
+    margin-bottom: 8px;
+}
+
+.collapsible-section:hover {
+    background-color: transparent;
+}
+
+.section-toggle {
+    padding: 6px 12px;
+    border-radius: 9999px;
+    /* Pill shape */
+    min-height: 32px;
+    background-color: alpha(@window_fg_color, 0.05);
+    border: 1px solid alpha(@window_fg_color, 0.05);
+    transition: all 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    margin-bottom: 4px;
+}
+
+.section-toggle:hover {
+    background-color: alpha(@window_fg_color, 0.08);
+    border-color: alpha(@window_fg_color, 0.1);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px alpha(black, 0.05);
+}
+
+.section-header {
+    padding: 0;
+}
+
+.section-icon {
+    opacity: 0.8;
+    margin-right: 6px;
+    transform: scale(0.9);
+}
+
+.section-title {
+    font-weight: 700;
+    font-size: 0.85em;
+    letter-spacing: 0.2px;
+    opacity: 0.9;
+}
+
+.section-chevron {
+    opacity: 0.4;
+    transition: transform 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    margin-left: 8px;
+}
+
+.section-content {
+    padding: 8px 12px 12px 16px;
+    margin-left: 12px;
+    border-left: 2px solid alpha(@window_fg_color, 0.1);
+    border-top: none;
+}
+
+/* Reasoning-specific styling */
+.reasoning-section .section-icon {
+    color: @warning_color;
+}
+
+.reasoning-section .section-title {
+    color: alpha(@warning_color, 0.95);
+}
+
+.reasoning-content {
+    font-size: 0.88em;
+    line-height: 1.6;
+    color: alpha(@window_fg_color, 0.75);
+    font-style: italic;
+}
+
+/* Thinking/Tool section styling */
+.thinking-section .section-icon {
+    color: @accent_color;
+}
+
+.thinking-section .section-title {
+    color: alpha(@accent_color, 0.95);
+}
+
+.thinking-content {
+    font-size: 0.88em;
+    line-height: 1.5;
+    color: alpha(@window_fg_color, 0.8);
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.tool-status-row {
+    padding: 4px 0;
+    opacity: 0.9;
+    transition: opacity 150ms;
+}
+
+.tool-status-row:hover {
+    opacity: 1;
+}
+
+/* Input Area - Refined */
+.chat-input-area {
+    background-color: transparent;
+    padding: 16px 24px;
+}
+
+.chat-input-row {
+    background-color: alpha(@window_fg_color, 0.06);
+    border-radius: 24px;
+    padding: 6px;
+    border: 1px solid alpha(@window_fg_color, 0.05);
+    transition: all 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.chat-input-row:focus-within {
+    background-color: alpha(@window_fg_color, 0.03);
+    border-color: @accent_bg_color;
+    box-shadow: 0 0 0 2px alpha(@accent_bg_color, 0.3);
+    transform: translateY(-1px);
+}
+
+.chat-input-row scrolledwindow,
+.chat-input-row scrolledwindow viewport,
+.chat-input-row textview,
+.chat-input-row text {
+    background: transparent;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+}
+
+.message-input {
+    font-size: 1.1em;
+    caret-color: @accent_bg_color;
+    padding: 4px;
+}
+
+.send-button {
+    margin: 0 4px 4px 8px;
+    border-radius: 100%;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    color: @accent_bg_color;
+    background-color: alpha(@accent_bg_color, 0.1);
+    transition: all 150ms;
+}
+
+.send-button:hover {
+    background-color: alpha(@accent_bg_color, 0.2);
+    transform: scale(1.05);
+}
+
+.destructive-action {
+    color: @error_color;
+}
+
+/* Markdown Elements */
+.rich-table {
+    border: 1px solid alpha(@window_fg_color, 0.12);
+    border-radius: 8px;
+    margin: 12px 0;
+    border-spacing: 0;
+}
+
+.table-header {
+    background-color: alpha(@window_fg_color, 0.08);
+    font-weight: 700;
+    padding: 8px 12px;
+    border-bottom: 1px solid alpha(@window_fg_color, 0.12);
+}
+
+.table-cell {
+    padding: 8px 12px;
+    border-bottom: 1px solid alpha(@window_fg_color, 0.06);
+}
+
+.code-block {
+    font-family: 'JetBrains Mono', 'Monospace';
+    font-size: 0.92em;
+    background-color: alpha(@window_fg_color, 0.04);
+    border: 1px solid alpha(@window_fg_color, 0.08);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 10px 0;
+}
+
+.code-block-container {
+    margin: 6px 0;
+}
+
+.code-copy-button {
+    opacity: 0.4;
+    transition: opacity 200ms;
+    background-color: alpha(@window_bg_color, 0.8);
+    border-radius: 6px;
+}
+
+.code-copy-button:hover {
+    opacity: 1;
+    background-color: @window_bg_color;
+}
+
+/* Blockquote - Elegant left-bordered style */
+.blockquote {
+    border-left: 3px solid @accent_bg_color;
+    background-color: alpha(@accent_bg_color, 0.08);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 8px 0;
+    animation: slide-down-fade 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.blockquote label {
+    font-style: italic;
+    color: alpha(@window_fg_color, 0.85);
+    line-height: 1.6;
+}
+
+/* ============================================
+   ANIMATIONS - Following Libadwaita/GNOME HIG
+   ============================================ */
+
+/* Message bubble slide-in from bottom */
+@keyframes slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.message-row {
+    animation: slide-in 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Tool/Reasoning sections slide-down from top of bubble */
+@keyframes slide-down-fade {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.collapsible-section {
+    animation: slide-down-fade 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation-fill-mode: backwards;
+}
+
+/* Content sections also animate in */
+.message-content {
+    animation: slide-down-fade 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation-fill-mode: backwards;
+}
+
+/* Approval widget bounce-scale entrance */
+@keyframes scale-bounce-in {
+    0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(-10px);
+    }
+
+    70% {
+        transform: scale(1.02) translateY(0);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.approval-widget {
+    animation: scale-bounce-in 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Chevron rotation animation */
+.section-chevron {
+    transition: transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.section-chevron.rotated {
+    transform: rotate(180deg);
+}
+
+/* Scroll-to-bottom button fade + scale */
+.osd.circular {
+    transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+
+.osd.circular:hover {
+    transform: scale(1.08);
+}
+
+/* Suggestion buttons staggered animation */
+@keyframes fade-slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+flowboxchild {
+    animation: fade-slide-up 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+}
+
+flowboxchild:nth-child(1) {
+    animation-delay: 50ms;
+}
+
+flowboxchild:nth-child(2) {
+    animation-delay: 100ms;
+}
+
+flowboxchild:nth-child(3) {
+    animation-delay: 150ms;
+}
+
+flowboxchild:nth-child(4) {
+    animation-delay: 200ms;
+}
+
+flowboxchild:nth-child(5) {
+    animation-delay: 250ms;
+}
+
+flowboxchild:nth-child(6) {
+    animation-delay: 300ms;
+}
+
+/* Chat history row transitions */
+.navigation-sidebar row {
+    transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.navigation-sidebar row:hover {
+    background-color: alpha(@window_fg_color, 0.04);
+}
+
+.navigation-sidebar row:selected {
+    transition: background-color 200ms ease-out;
+}
+
+/* Copy button fade */
+.message-action-button {
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+
+.message-action-button:hover {
+    transform: scale(1.1);
+}
+
+/* Send button pulse on ready */
+.send-button {
+    transition: all 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Loading spinner fade in */
+spinner {
+    animation: fade-slide-up 200ms ease-out;
+}
+
+/* ============================================
+   QUICK CHAT DIALOG STYLES
+   ============================================ */
+
+.quick-chat-scroll {
+    background-color: transparent;
+}
+
+.quick-chat-input {
+    background-color: alpha(@window_fg_color, 0.04);
+    border-radius: 24px;
+    padding: 8px;
+    border: 1px solid alpha(@window_fg_color, 0.08);
+    transition: all 200ms ease-in-out;
+}
+
+.quick-chat-input:focus-within {
+    border-color: @accent_bg_color;
+    box-shadow: 0 0 0 2px alpha(@accent_bg_color, 0.2);
+}
+
+.quick-chat-entry {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 4px 8px;
+}
+
+.quick-chat-bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    animation: slide-in 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.quick-chat-user {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    border-bottom-right-radius: 4px;
+    margin-left: 40px;
+}
+
+.quick-chat-assistant {
+    background-color: alpha(@window_fg_color, 0.08);
+    color: @window_fg_color;
+    border-bottom-left-radius: 4px;
+    margin-right: 40px;
+}
+
+/* ============================================
+   STREAMING TOOL CALL INDICATOR
+   ============================================ */
+
+/* Adw.Spinner for streaming tool calls */
+.streaming-spinner {
+    margin-left: 8px;
+}

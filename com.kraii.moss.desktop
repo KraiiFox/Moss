@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Moss
+Comment=A local AI Chat Client
+Exec=moss
+Icon=com.kraii.moss
+Terminal=false
+Type=Application
+Categories=Utility;GTK;
+StartupNotify=true
