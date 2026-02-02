@@ -1,9 +1,9 @@
 import asyncio
 import json
-from api_client import APIClient
-from mcp_manager import mcp_manager
-from chat_manager import chat_manager
-from utils import parse_placeholders
+from moss.services.api_client import APIClient
+from moss.core.mcp_manager import mcp_manager
+from moss.core.chat_manager import chat_manager
+from moss.utils.utils import parse_placeholders
 
 class ChatProcessor:
     def __init__(self, config, resolved_prompt=None):
@@ -247,7 +247,7 @@ class ChatProcessor:
             (len(user_msgs) == 1 and len(asst_msgs) >= 1)
         )
         
-        if needs_title:
+        if needs_title and self.config.get("enable_ai_titles", True):
             # exclude tool calls/results
             filtered_messages = [
                 m for m in current_chat["messages"] 

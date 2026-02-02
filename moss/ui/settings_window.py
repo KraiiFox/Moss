@@ -1,10 +1,12 @@
 import gi
+import json
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw, Gio, GLib
-from config import load_config, save_config
-from utils import parse_placeholders, get_placeholder_data
+from moss.core.config import load_config, save_config, CONFIG_FILE
+from moss.core.chat_manager import chat_manager
+from moss.utils.utils import parse_placeholders, get_placeholder_data
 
 class SettingsWindow(Adw.PreferencesWindow):
     def __init__(self, parent, **kwargs):
@@ -39,11 +41,18 @@ class SettingsWindow(Adw.PreferencesWindow):
         group_appearance.add(row_theme)
 
         # AI Suggestions Toggle
-        row_suggestions = Adw.SwitchRow(title="Enable AI Suggestions")
-        row_suggestions.set_subtitle("Generate creative suggestions based on available tools")
+        row_suggestions = Adw.SwitchRow(title="Smart Suggestions")
+        row_suggestions.set_subtitle("Generate suggestions based on available tools")
         row_suggestions.set_active(self.config.get("enable_ai_suggestions", False))
         row_suggestions.connect("notify::active", self._on_ai_suggestions_changed)
         group_appearance.add(row_suggestions)
+
+        # AI Titles Toggle
+        row_titles = Adw.SwitchRow(title="Rename Chats with AI")
+        row_titles.set_subtitle("Automatically rename chats with AI")
+        row_titles.set_active(self.config.get("enable_ai_titles", True))
+        row_titles.connect("notify::active", self._on_ai_titles_changed)
+        group_appearance.add(row_titles)
 
         # 2. AI & Model Page
         page_ai = Adw.PreferencesPage(title="AI & Model", icon_name="utilities-terminal-symbolic")
@@ -81,9 +90,6 @@ class SettingsWindow(Adw.PreferencesWindow):
         self.row_custom_model.set_visible(False)
         self.row_custom_model.connect("changed", self._on_custom_model_changed)
         group_model.add(self.row_custom_model)
-        
-        # AI Suggestions Toggle (Cleaned up from wrong location if needed, but keeping here or ensuring no duplication)
-        # We added it to Generation Settings below, so we should remove it from here if I accidentally added it twice.
         
         # Trigger explicit refresh
         self._refresh_models()
@@ -229,6 +235,39 @@ class SettingsWindow(Adw.PreferencesWindow):
         add_btn_row.add_suffix(add_btn)
         group_actions.add(add_btn_row)
 
+        # JSON Config Action
+        json_btn_row = Adw.ActionRow(title="Edit Configuration (JSON)")
+        json_btn = Gtk.Button(icon_name="document-edit-symbolic", valign=Gtk.Align.CENTER)
+        json_btn.add_css_class("flat")
+        json_btn.connect("clicked", self._on_edit_json_config)
+        json_btn_row.add_suffix(json_btn)
+        group_actions.add(json_btn_row)
+
+        # 5. Data Page
+        page_data = Adw.PreferencesPage(title="Data", icon_name="drive-harddisk-symbolic")
+        self.add(page_data)
+        
+        group_history = Adw.PreferencesGroup(title="Chat History")
+        page_data.add(group_history)
+        
+        # Export Row
+        row_export = Adw.ActionRow(title="Export All History")
+        row_export.set_subtitle("Save all chats to a JSON file")
+        btn_export = Gtk.Button(icon_name="document-save-symbolic", valign=Gtk.Align.CENTER)
+        btn_export.add_css_class("flat")
+        btn_export.connect("clicked", self._on_export_history)
+        row_export.add_suffix(btn_export)
+        group_history.add(row_export)
+        
+        # Delete All Row
+        row_delete = Adw.ActionRow(title="Delete All History")
+        row_delete.set_subtitle("Permanently remove all chats")
+        btn_delete = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER)
+        btn_delete.add_css_class("destructive-action")
+        btn_delete.connect("clicked", self._on_delete_history)
+        row_delete.add_suffix(btn_delete)
+        group_history.add(row_delete)
+
     def _refresh_servers(self):
         # Remove existing server rows
         for row in self.server_rows:
@@ -271,6 +310,13 @@ class SettingsWindow(Adw.PreferencesWindow):
             if env:
                 subtitle += f" ({len(env)} env vars)"
             row.set_subtitle(subtitle)
+
+            # Edit Button (Suffix 0 - Left of Delete)
+            edit_btn = Gtk.Button(icon_name="document-edit-symbolic")
+            edit_btn.add_css_class("flat")
+            edit_btn.set_valign(Gtk.Align.CENTER)
+            edit_btn.connect("clicked", self._on_edit_server, name)
+            row.add_suffix(edit_btn)
             
             # Delete Button (Suffix 1)
             del_btn = Gtk.Button(icon_name="user-trash-symbolic")
@@ -299,8 +345,8 @@ class SettingsWindow(Adw.PreferencesWindow):
         loading_row = Adw.ActionRow(title="Loading tools...")
         row.add_row(loading_row)
         
-        from mcp_manager import mcp_manager
-        from async_runner import async_runner
+        from moss.core.mcp_manager import mcp_manager
+        from moss.services.async_runner import async_runner
         
         def callback(tools):
             GLib.idle_add(self._update_tool_rows, row, loading_row, server_name, tools, disabled_tools)
@@ -349,8 +395,8 @@ class SettingsWindow(Adw.PreferencesWindow):
             save_config(self.config)
             
         # Trigger Connection/Disconnection
-        from mcp_manager import mcp_manager
-        from async_runner import async_runner
+        from moss.core.mcp_manager import mcp_manager
+        from moss.services.async_runner import async_runner
         
         async def toggle():
             if enabled:
@@ -476,6 +522,10 @@ class SettingsWindow(Adw.PreferencesWindow):
         self.config["enable_ai_suggestions"] = row.get_active()
         save_config(self.config)
         
+    def _on_ai_titles_changed(self, row, param):
+        self.config["enable_ai_titles"] = row.get_active()
+        save_config(self.config)
+        
     def _on_remove_server(self, btn, name):
         if name in self.config["mcp_servers"]:
             del self.config["mcp_servers"][name]
@@ -546,12 +596,271 @@ class SettingsWindow(Adw.PreferencesWindow):
                     }
                     save_config(self.config)
                     # Try to connect immediately
-                    from mcp_manager import mcp_manager
-                    from async_runner import async_runner
+                    from moss.core.mcp_manager import mcp_manager
+                    from moss.services.async_runner import async_runner
                     async_runner.run_coroutine(mcp_manager.connect_server(name))
                     self._refresh_servers()
             dialog.close()
 
+        dialog.connect("response", response_cb)
+        dialog.present()
+
+    def _on_edit_server(self, btn, name):
+        # Retrieve existing data
+        if name not in self.config["mcp_servers"]:
+            return
+
+        data = self.config["mcp_servers"][name]
+        # Normalize
+        if isinstance(data, str):
+            cmd = data
+            env = {}
+        else:
+            cmd = data.get("command", "")
+            env = data.get("env", {})
+
+        # Dialog to edit server
+        dialog = Adw.MessageDialog(
+            transient_for=self,
+            heading=f"Edit MCP Server: {name}",
+            body="Modify details below."
+        )
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("save", "Save")
+        
+        # Custom content for dialog
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        
+        # Name is fixed for simplicity (or we can allow rename but it's a dict key)
+        # Let's keep it fixed for now, or allow renaming by delete+add logic.
+        # Fixed is safer.
+        name_label = Gtk.Label(label=f"Server Name: {name}", xalign=0)
+        name_label.add_css_class("heading")
+
+        cmd_entry = Gtk.Entry(placeholder_text="Command (e.g. npx -y ...)")
+        cmd_entry.set_text(cmd)
+        
+        env_label = Gtk.Label(label="Environment Variables (KEY=VALUE per line)", xalign=0)
+        env_label.add_css_class("dim-label")
+        
+        env_scroll = Gtk.ScrolledWindow()
+        env_scroll.set_min_content_height(100)
+        env_scroll.set_propagate_natural_height(True)
+        
+        env_view = Gtk.TextView()
+        env_view.set_bottom_margin(10)
+        env_view.set_top_margin(10)
+        env_view.set_left_margin(10)
+        env_view.set_right_margin(10)
+        
+        # Populate Env
+        env_text = ""
+        for k, v in env.items():
+            env_text += f"{k}={v}\n"
+        env_view.get_buffer().set_text(env_text)
+        
+        env_scroll.set_child(env_view)
+        
+        content.append(name_label)
+        content.append(cmd_entry)
+        content.append(env_label)
+        content.append(env_scroll)
+        dialog.set_extra_child(content)
+        
+        def response_cb(dialog, response):
+            if response == "save":
+                new_cmd = cmd_entry.get_text()
+                
+                # Parse Env
+                buffer = env_view.get_buffer()
+                start, end = buffer.get_bounds()
+                env_text = buffer.get_text(start, end, True)
+                new_env_vars = {}
+                for line in env_text.splitlines():
+                    if "=" in line:
+                        k, v = line.split("=", 1)
+                        new_env_vars[k.strip()] = v.strip()
+                
+                if new_cmd:
+                    # Update config while preserving other fields (enabled, disabled_tools)
+                    current_data = self.config["mcp_servers"][name]
+                    if isinstance(current_data, str):
+                        current_data = {"enabled": True, "disabled_tools": []}
+                    
+                    current_data["command"] = new_cmd
+                    current_data["env"] = new_env_vars
+                    self.config["mcp_servers"][name] = current_data
+                    
+                    save_config(self.config)
+                    
+                    # Reconnect if enabled
+                    if current_data.get("enabled", True):
+                        from moss.core.mcp_manager import mcp_manager
+                        from moss.services.async_runner import async_runner
+                        async def reconnect():
+                            await mcp_manager.disconnect_server(name)
+                            await mcp_manager.connect_server(name)
+                        async_runner.run_coroutine(reconnect())
+                    
+                    self._refresh_servers()
+            dialog.close()
+
+        dialog.connect("response", response_cb)
+        dialog.present()
+
+    def _on_edit_json_config(self, btn):
+        # Create a new window for JSON editing
+        win = Adw.Window(title="Edit Configuration (JSON)", transient_for=self, modal=True)
+        win.set_default_size(700, 600)
+        
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        win.set_content(box)
+        
+        # Header Bar
+        header = Adw.HeaderBar()
+        box.append(header)
+        
+        # Save Button
+        save_btn = Gtk.Button(label="Save & Apply")
+        save_btn.add_css_class("suggested-action")
+        header.pack_end(save_btn)
+        
+        # Editor
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_vexpand(True)
+        box.append(scrolled)
+        
+        text_view = Gtk.TextView()
+        text_view.set_monospace(True)
+        text_view.set_top_margin(12)
+        text_view.set_bottom_margin(12)
+        text_view.set_left_margin(12)
+        text_view.set_right_margin(12)
+        scrolled.set_child(text_view)
+        
+        # Load Config JSON
+        try:
+            # Load fresh from file to ensure we have everything
+            with open(CONFIG_FILE, "r") as f:
+                 # Just use the in-memory config but pretty formatted
+                 # Actually, better to show the full config file content or the dict?
+                 # self.config is a dict.
+                 json_str = json.dumps(self.config, indent=4)
+        except Exception:
+             json_str = json.dumps(self.config, indent=4)
+             
+        text_view.get_buffer().set_text(json_str)
+        
+        def on_save(btn):
+            buffer = text_view.get_buffer()
+            start, end = buffer.get_bounds()
+            text = buffer.get_text(start, end, True)
+            
+            try:
+                new_config = json.loads(text)
+                # Basic Validation
+                if not isinstance(new_config, dict):
+                    raise ValueError("Configuration must be a JSON object")
+                
+                # Update self.config and Save
+                self.config = new_config
+                save_config(self.config)
+                
+                # Close and Refresh
+                win.close()
+                self._setup_ui() # Full Re-render might be tricky, better to just update specific parts or restart. 
+                # Ideally, we should update visible widgets. 
+                # For now, let's refresh what we can easily.
+                self._refresh_models()
+                self._refresh_servers()
+                # Update prompts
+                self.prompt_view.get_buffer().set_text(self.config.get("system_prompt", ""))
+                
+                # Notify
+                toast = Adw.Toast(title="Configuration Saved")
+                self.add_toast(toast)
+                
+            except json.JSONDecodeError as e:
+                # Show error dialog
+                err_dlg = Adw.MessageDialog(
+                    transient_for=win,
+                    heading="Invalid JSON",
+                    body=f"Error parsing JSON: {e}"
+                )
+                err_dlg.add_response("ok", "OK")
+                err_dlg.present()
+            except Exception as e:
+                err_dlg = Adw.MessageDialog(
+                    transient_for=win,
+                    heading="Error",
+                    body=f"Failed to save configuration: {e}"
+                )
+                err_dlg.add_response("ok", "OK")
+                err_dlg.present()
+
+        save_btn.connect("clicked", on_save)
+        win.present()
+
+    def _on_export_history(self, btn):
+        def save_callback(file, result):
+            try:
+                gfile = file.save_finish(result)
+                path = gfile.get_path()
+                if chat_manager.export_history(path):
+                     self.add_toast(Adw.Toast(title=f"Exported to {path}"))
+                else:
+                     self.add_toast(Adw.Toast(title="Export failed"))
+            except Exception as e:
+                self.add_toast(Adw.Toast(title=f"Error: {e}"))
+                
+        try:
+            dialog = Gtk.FileDialog()
+            dialog.set_initial_name("moss_history_export.json")
+            dialog.save(self, None, save_callback)
+        except AttributeError:
+            native = Gtk.FileChooserNative(
+                title="Export History",
+                transient_for=self,
+                action=Gtk.FileChooserAction.SAVE
+            )
+            native.set_current_name("moss_history_export.json")
+            
+            def response_cb(d, response):
+                if response == Gtk.ResponseType.ACCEPT:
+                    path = d.get_file().get_path()
+                    if chat_manager.export_history(path):
+                         self.add_toast(Adw.Toast(title=f"Exported to {path}"))
+                    else:
+                         self.add_toast(Adw.Toast(title="Export failed"))
+                d.destroy()
+                
+            native.connect("response", response_cb)
+            native.show()
+
+    def _on_delete_history(self, btn):
+        dialog = Adw.MessageDialog(
+            transient_for=self,
+            heading="Delete All History?",
+            body="This will permanently delete all your chats. This action cannot be undone."
+        )
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("delete", "Delete All")
+        dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
+        
+        def response_cb(dialog, response):
+            if response == "delete":
+                chat_manager.delete_all_chats()
+                self.add_toast(Adw.Toast(title="All history deleted"))
+                
+                # Refresh Main Window
+                parent = self.get_transient_for()
+                if parent and hasattr(parent, 'refresh_sidebar'):
+                    parent.refresh_sidebar()
+                if parent and hasattr(parent, 'on_new_chat'):
+                    parent.on_new_chat(None)
+                    
+            dialog.close()
+            
         dialog.connect("response", response_cb)
         dialog.present()
 
@@ -573,8 +882,8 @@ class SettingsWindow(Adw.PreferencesWindow):
             style_manager.set_color_scheme(Adw.ColorScheme.DEFAULT)
 
     def _refresh_models(self):
-        from api_client import APIClient
-        from async_runner import async_runner
+        from moss.services.api_client import APIClient
+        from moss.services.async_runner import async_runner
         import asyncio
         
         # Show loading state

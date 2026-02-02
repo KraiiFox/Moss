@@ -15,7 +15,7 @@ from pygments import highlight
 from pygments.lexers import get_lexer_by_name, guess_lexer
 from pygments.formatters import PangoMarkupFormatter
 
-from utils import render_latex_as_pixbuf
+from moss.utils.utils import render_latex_as_pixbuf
 
 
 class ASTRenderer:
@@ -212,6 +212,8 @@ class ASTRenderer:
         scroll = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
         scroll.set_propagate_natural_height(True)
+        scroll.set_propagate_natural_width(False)
+        scroll.set_min_content_width(100)
         
         label = Gtk.Label(xalign=0)
         label.add_css_class("code-block")

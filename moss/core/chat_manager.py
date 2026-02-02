@@ -3,7 +3,7 @@ import threading
 import uuid
 import time
 from pathlib import Path
-from config import load_config
+from moss.core.config import load_config
 
 HISTORY_FILE = Path(load_config()['api_provider']) # Actually we store history in a fixed place
 DATA_DIR = Path.home() / '.local/share/moss'
@@ -122,5 +122,19 @@ class ChatManager:
         if self.current_chat_id == chat_id:
             self.current_chat_id = None
         self.save_history()
+
+    def delete_all_chats(self):
+        self.chats = []
+        self.current_chat_id = None
+        self.save_history()
+
+    def export_history(self, file_path):
+        try:
+            with open(file_path, 'w', encoding='utf-8') as f:
+                json.dump(self.chats, f, indent=2, ensure_ascii=False)
+            return True
+        except Exception as e:
+            print(f"Export failed: {e}")
+            return False
 
 chat_manager = ChatManager()

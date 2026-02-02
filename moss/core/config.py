@@ -13,6 +13,7 @@ DEFAULT_CONFIG = {
     "system_prompt": "You are a helpful assistant.",
     "stream_responses": True,
     "enable_ai_suggestions": False,
+    "enable_ai_titles": True,
     "safe_mode": True,
     "last_chat_id": None,
     "mcp_servers": {}

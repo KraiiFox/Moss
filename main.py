@@ -5,7 +5,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
 from gi.repository import Gtk, Adw, Gdk, Gio
-from window import MainWindow
+from moss.ui.main_window import MainWindow
 
 class MossApp(Adw.Application):
     def __init__(self):
